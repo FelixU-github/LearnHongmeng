@@ -21,16 +21,25 @@ struct Index {
   @State visible: Visibility = Visibility.Hidden
   private swiperController: SwiperController = new SwiperController()
   // @State imageIndex :
-  requestData(){
-    let httpRequest = http.createHttp();
-    httpRequest.request(
-      'https://api.thecatapi.com/v1/images/search?limit=10',
-      (err, data)=>{
-        if(!err){
-          let newCats: Cat[]= JSON.parse(data.result.toString())
-          this.cats = [...this.cats, ...newCats]
-        }
-      })
+  requestData(): void {
+    const httpRequest: http.HttpRequest = http.createHttp();
+    try {
+      httpRequest.request(
+        'https://api.thecatapi.com/v1/images/search?limit=10',
+        (err, data) => {
+          try {
+            if (!err) {
+              const newCats: Cat[] = JSON.parse(data.result.toString())
+              this.cats = [...this.cats, ...newCats]
+            }
+          } finally {
+            httpRequest.destroy()
+          }
+        })
+    } catch (err) {
+      httpRequest.destroy()
+      throw err as Error
+    }
   }
   aboutToAppear(): void {
     this.requestData()
